@@ -20,19 +20,24 @@ SELECT
     MAX(year),
     COUNT(avg_temp)
 FROM city_data
-WHERE city IN ('Campinas', 'Amsterdam', 'Dublin')
+WHERE (city, country) IN (VALUES
+    ('Campinas', 'Brazil'), ('Amsterdam', 'Netherlands'), ('Dublin', 'Ireland')
+)
 GROUP BY city;
 
 -- name: moving_average
 -- 4-year moving average with a window function, the step the 2024 version did in Excel.
--- The CASE keeps the first three years empty, as a 4-year average needs 4 values.
+-- A value requires four consecutive years with temperatures.
 SELECT
     c.year,
     c.city,
     c.avg_temp,
-    CASE WHEN COUNT(*) OVER w = 4 THEN ROUND(AVG(c.avg_temp) OVER w, 2) END AS ma_4_years
+    CASE
+        WHEN COUNT(c.avg_temp) OVER w = 4 AND c.year - MIN(c.year) OVER w = 3
+        THEN ROUND(AVG(c.avg_temp) OVER w, 2)
+    END AS ma_4_years
 FROM city_data AS c
-WHERE c.city = 'Campinas' AND c.year >= 1854
+WHERE c.city = 'Campinas' AND c.country = 'Brazil' AND c.year >= 1854
 WINDOW w AS (ORDER BY c.year ROWS BETWEEN 3 PRECEDING AND CURRENT ROW)
 ORDER BY c.year;
 
@@ -42,7 +47,10 @@ ORDER BY c.year;
 WITH all_series AS (
     SELECT 'Global' AS series, year, avg_temp FROM global_data
     UNION ALL
-    SELECT city, year, avg_temp FROM city_data WHERE city IN ('Campinas', 'Amsterdam', 'Dublin')
+    SELECT city, year, avg_temp FROM city_data
+    WHERE (city, country) IN (VALUES
+        ('Campinas', 'Brazil'), ('Amsterdam', 'Netherlands'), ('Dublin', 'Ireland')
+    )
 ),
 baseline AS (
     SELECT series, AVG(avg_temp) AS base_temp

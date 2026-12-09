@@ -82,6 +82,10 @@ def read_berkeley(path: Path) -> tuple[float, pd.DataFrame]:
     rows = [line.split()[:3] for line in text.splitlines() if line.strip() and not line.startswith("%")]
     monthly = pd.DataFrame(rows, columns=["year", "month", "anomaly"]).astype(float)
     monthly[["year", "month"]] = monthly[["year", "month"]].astype(int)
+    if not monthly["month"].between(1, 12).all():
+        raise ValueError(f"Month outside 1–12 in {path.name}")
+    if monthly.duplicated(subset=["year", "month"]).any():
+        raise ValueError(f"Duplicate year and month in {path.name}")
     return baseline, monthly
 
 

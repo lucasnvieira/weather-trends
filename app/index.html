@@ -156,11 +156,15 @@ HAVING SUM(a.avg_temp = b.avg_temp) = COUNT(*);</code></pre>
         </details>
 
 <pre><code>-- 4-year moving average, the step I did in Excel in 2024
-SELECT year, city, avg_temp,
-       AVG(avg_temp) OVER (ORDER BY year
-         ROWS BETWEEN 3 PRECEDING AND CURRENT ROW) AS ma_4_years
-FROM city_data
-WHERE city = 'Campinas' AND year &gt;= 1854;</code></pre>
+SELECT c.year, c.city, c.avg_temp,
+       CASE
+         WHEN COUNT(c.avg_temp) OVER w = 4 AND c.year - MIN(c.year) OVER w = 3
+         THEN ROUND(AVG(c.avg_temp) OVER w, 2)
+       END AS ma_4_years
+FROM city_data AS c
+WHERE c.city = 'Campinas' AND c.country = 'Brazil' AND c.year &gt;= 1854
+WINDOW w AS (ORDER BY c.year ROWS BETWEEN 3 PRECEDING AND CURRENT ROW)
+ORDER BY c.year;</code></pre>
       </div>
     </section>
 

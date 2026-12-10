@@ -263,3 +263,8 @@ pre, code { font-variant-ligatures: none; }
 .icone-sol { display: none; }
 [data-theme="dark"] .icone-sol { display: block; }
 [data-theme="dark"] .icone-lua { display: none; }
+
+/* Language switch: same box as the theme button, with a short label. */
+.idioma { font-family: var(--fonte-mono); font-size: 0.7rem; text-decoration: none; }
+.topo nav a.tema { color: var(--texto); }
+.topo nav a.tema:hover { color: var(--destaque); }

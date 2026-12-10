@@ -7,7 +7,54 @@ const BASE_START = 1854;
 const BASE_END = 1900;
 const MAIN_SERIES = ["Global", "Campinas", "Amsterdam", "Dublin"];
 const CLASS = { Global: "global", Campinas: "campinas", Amsterdam: "amsterdam", Dublin: "dublin" };
-const LABEL = { Global: "Global (land)" };
+const PT = document.documentElement.lang.startsWith("pt");
+// Interface text in both languages; the page language (<html lang>) picks one.
+const T = PT
+  ? {
+      global: "Global (terra)", lineChart: "Gráfico de linhas",
+      chartKeys: "Valores do gráfico. Use as setas para a esquerda e para a direita para mudar de ano.",
+      noData: "Sem dados", rows: "linhas", cityNames: "nomes de cidade", countries: "países",
+      cities: (c, n) => `${c}: ${n} cidades`,
+      mapAria: "Mapa do Brasil com as 11 cidades da base", average: "média", coldest: "ano mais frio", hottest: "ano mais quente",
+      sameSeries: (c) => `mesma série de ${c}`,
+      changeLabel: "Variação de temperatura desde 1854–1900", tempLabel: "Temperatura",
+      yearly: "valores anuais", moving: (w) => `média móvel de ${w} anos`,
+      captionChange: (sm) => `Diferença em relação à média de 1854–1900 de cada série, ${sm}. As cidades vão até 2020; a média global em terra, até 2024.`,
+      captionTemp: (sm) => `Temperatura média anual, ${sm}. As cidades vão até 2020; a média global em terra, até 2024.`,
+      caption30: " Em 2020, cada linha mostra sua média de 1991–2020, o número usado nas observações principais.",
+      off: "desligada", years: (w) => `${w} anos`, decade: "Década",
+      perDecadeChange: "Variação média por década, °C", perDecadeTemp: "Temperatura média por década, °C",
+      tableNote: (r) => `Últimas cinco décadas completas. A década de 2020 fica de fora porque as cidades terminam em 2020; na média global em terra, 2020–2024 teve ${r}.`,
+      brazilLabel: (c) => `Variação de temperatura desde 1854–1900, ${c}`,
+      brazilText: (c, v) => `${c} ficou ${v} °C mais quente em 1991–2020 do que em 1854–1900. Média móvel de 10 anos; as linhas cinza são as outras cidades brasileiras.`,
+      brazilTwin: (c) => ` Mesma série de ${c} (ponto de grade compartilhado).`,
+      continent: { Asia: "Ásia", Americas: "Américas", Africa: "África", Europe: "Europa", Oceania: "Oceania" },
+      country: { Bolivia: "Bolívia", Brazil: "Brasil", Canada: "Canadá", Chile: "Chile", "Dominican Republic": "República Dominicana",
+        Ecuador: "Equador", Egypt: "Egito", India: "Índia", Jamaica: "Jamaica", Mexico: "México", Pakistan: "Paquistão",
+        Philippines: "Filipinas", Spain: "Espanha", "Sri Lanka": "Sri Lanka", "United Kingdom": "Reino Unido",
+        "United States": "Estados Unidos", Venezuela: "Venezuela" },
+    }
+  : {
+      global: "Global (land)", lineChart: "Line chart",
+      chartKeys: "Chart values. Use the left and right arrow keys to move between years.",
+      noData: "No data", rows: "rows", cityNames: "city names", countries: "countries",
+      cities: (c, n) => `${c}: ${n} cities`,
+      mapAria: "Map of Brazil with the 11 cities in the database", average: "average", coldest: "coldest year", hottest: "hottest year",
+      sameSeries: (c) => `same series as ${c}`,
+      changeLabel: "Change in temperature since 1854–1900", tempLabel: "Temperature",
+      yearly: "yearly values", moving: (w) => `${w}-year moving average`,
+      captionChange: (sm) => `Difference from each series' own 1854–1900 average, ${sm}. Cities end in 2020, the global land average in 2024.`,
+      captionTemp: (sm) => `Yearly average temperature, ${sm}. Cities end in 2020, the global land average in 2024.`,
+      caption30: " At 2020, each line shows its 1991–2020 average, the number used in the key observations.",
+      off: "off", years: (w) => `${w} years`, decade: "Decade",
+      perDecadeChange: "Average change per decade, °C", perDecadeTemp: "Average temperature per decade, °C",
+      tableNote: (r) => `Last five full decades. The 2020s are left out because the cities end in 2020; for the global land average, 2020–2024 averaged ${r}.`,
+      brazilLabel: (c) => `Change in temperature since 1854–1900, ${c}`,
+      brazilText: (c, v) => `${c} was ${v} °C warmer in 1991–2020 than in 1854–1900. 10-year moving average; gray lines are the other Brazilian cities.`,
+      brazilTwin: (c) => ` Same series as ${c} (shared grid point).`,
+      continent: {}, country: {},
+    };
+const LABEL = { Global: T.global };
 
 // ---------- helpers ----------
 
@@ -25,7 +72,7 @@ function html(tag, attrs = {}, text) {
   return node;
 }
 
-const fmt = (v, digits = 1) => v.toFixed(digits).replace("-", "−");
+const fmt = (v, digits = 1) => { const t = v.toFixed(digits).replace("-", "−"); return PT ? t.replace(".", ",") : t; };
 const fmtSigned = (v, digits = 1) => (v > 0 ? "+" : "") + fmt(v, digits);
 
 // Year -> temperature, for one series.
@@ -125,7 +172,7 @@ function lineChart(container, { series, unit, zeroLine, xMin, xMax }) {
   const x = (yr) => m.left + ((yr - xMin) / (xMax - xMin)) * w;
   const y = (v) => m.top + (1 - (v - yMin) / (yMax - yMin)) * h;
 
-  const root = svg("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": container.dataset.label || "Line chart" }, container);
+  const root = svg("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": container.dataset.label || T.lineChart }, container);
 
   for (const t of yTicks) {
     svg("line", { class: "grade-linha", x1: m.left, x2: m.left + w, y1: y(t), y2: y(t) }, root);
@@ -176,7 +223,7 @@ function lineChart(container, { series, unit, zeroLine, xMin, xMax }) {
   const crosshair = svg("line", { class: "mira", y1: m.top, y2: m.top + h, visibility: "hidden" }, hoverGroup);
   const dotsGroup = svg("g", {}, hoverGroup);
   const overlay = svg("rect", { class: "camada-hover", x: m.left, y: m.top, width: w, height: h, tabindex: 0,
-    "aria-label": "Chart values. Use the left and right arrow keys to move between years." }, root);
+    "aria-label": T.chartKeys }, root);
   const lookup = series.map((s) => ({ s, map: new Map(s.points) }));
   let current = null;
 
@@ -197,7 +244,7 @@ function lineChart(container, { series, unit, zeroLine, xMin, xMax }) {
       }
     }
     rows.sort((a, b) => b.v - a.v);
-    if (!rows.length) rows.push({ value: "No data", label: "" });
+    if (!rows.length) rows.push({ value: T.noData, label: "" });
     const box = root.getBoundingClientRect();
     const cx = clientX ?? box.left + (x(yr) / width) * box.width;
     const cy = clientY ?? box.top + box.height / 2;
@@ -263,9 +310,9 @@ function renderTiles() {
 
 function renderList() {
   const numbers = document.getElementById("list-numbers");
-  for (const [value, label] of [[D.cityCount, "rows"], [D.cityNames, "city names"], [D.countryCount, "countries"]]) {
+  for (const [value, label] of [[D.cityCount, T.rows], [D.cityNames, T.cityNames], [D.countryCount, T.countries]]) {
     const card = html("div");
-    card.appendChild(html("strong", {}, String(value)));
+    card.appendChild(html("strong", {}, PT ? Number(value).toLocaleString("pt-BR") : String(value)));
     card.appendChild(html("span", {}, label));
     numbers.appendChild(card);
   }
@@ -273,16 +320,16 @@ function renderList() {
   const byCity = {};
   for (const d of D.duplicates) (byCity[d.city] ||= []).push(d.country);
   for (const [city, countries] of Object.entries(byCity)) {
-    chips.appendChild(html("li", {}, `${city}: ${countries.join(", ")}`));
+    chips.appendChild(html("li", {}, `${city}: ${countries.map((c) => T.country[c] || c).join(", ")}`));
   }
 
   const bars = document.getElementById("continents");
   const max = Math.max(...D.continents.map((c) => c.cities));
   for (const c of D.continents) {
     const row = html("div", { class: "barra" });
-    row.appendChild(html("span", {}, c.continent));
+    row.appendChild(html("span", {}, T.continent[c.continent] || c.continent));
     const track = html("div", { class: "barra-trilho" });
-    const fill = html("div", { class: "barra-fill", title: `${c.continent}: ${c.cities} cities` });
+    const fill = html("div", { class: "barra-fill", title: T.cities(T.continent[c.continent] || c.continent, c.cities) });
     fill.style.width = `${(c.cities / max) * 85}%`;
     const value = html("span", { class: "barra-valor" }, String(c.cities));
     value.style.left = `${(c.cities / max) * 85}%`;
@@ -303,7 +350,7 @@ function renderMap() {
   const box = document.getElementById("map");
   const M = D.brazilMap;
   const proj = (lon, lat) => [(lon - M.lon0) * M.kx * M.scale, (M.lat1 - lat) * M.scale];
-  const root = svg("svg", { viewBox: `0 0 ${M.width} ${M.height}`, role: "img", "aria-label": "Map of Brazil with the 11 cities in the database" }, box);
+  const root = svg("svg", { viewBox: `0 0 ${M.width} ${M.height}`, role: "img", "aria-label": T.mapAria }, box);
   svg("path", { class: "pais", d: M.path }, root);
 
   const grid = svg("g", { class: "grade-camada" }, root);
@@ -326,11 +373,11 @@ function renderMap() {
     svg("text", { class: "rotulo-cidade", x: cx + dx, y: cy + dy, "text-anchor": anchor }, root).textContent = c.city;
     const twin = D.brazil.find((o) => o.cell === c.cell && o.city !== c.city);
     const rows = [
-      { value: `${fmt(c.avg, 2)} °C`, label: "average" },
-      { value: `${fmt(c.min, 2)} °C`, label: "coldest year" },
-      { value: `${fmt(c.max, 2)} °C`, label: "hottest year" },
+      { value: `${fmt(c.avg, 2)} °C`, label: T.average },
+      { value: `${fmt(c.min, 2)} °C`, label: T.coldest },
+      { value: `${fmt(c.max, 2)} °C`, label: T.hottest },
     ];
-    if (twin) rows.push({ value: "=", label: `same series as ${twin.city}` });
+    if (twin) rows.push({ value: "=", label: T.sameSeries(twin.city) });
     const show = (e) => {
       const r = dot.getBoundingClientRect();
       showTooltip(`${c.city} · ${c.state}`, rows, e?.clientX ?? r.right, e?.clientY ?? r.top);
@@ -364,13 +411,11 @@ function renderTrend() {
     name: n, label: LABEL[n] || n, cls: CLASS[n], endLabel: true, points: seriesPoints(n, mode, window),
   }));
   const box = document.getElementById("trend-chart");
-  box.dataset.label = mode === "change" ? "Change in temperature since 1854–1900" : "Temperature";
+  box.dataset.label = mode === "change" ? T.changeLabel : T.tempLabel;
   lineChart(box, { series, unit: "°C", zeroLine: mode === "change", xMin: BASE_START, xMax: 2024 });
-  const smooth = window === 1 ? "yearly values" : `${window}-year moving average`;
-  let caption = mode === "change"
-    ? `Difference from each series' own 1854–1900 average, ${smooth}. Cities end in 2020, the global land average in 2024.`
-    : `Yearly average temperature, ${smooth}. Cities end in 2020, the global land average in 2024.`;
-  if (window === 30 && mode === "change") caption += " At 2020, each line shows its 1991–2020 average, the number used in the key observations.";
+  const smooth = window === 1 ? T.yearly : T.moving(window);
+  let caption = mode === "change" ? T.captionChange(smooth) : T.captionTemp(smooth);
+  if (window === 30 && mode === "change") caption += T.caption30;
   document.getElementById("trend-caption").textContent = caption;
   renderTrendTable();
 }
@@ -384,7 +429,7 @@ function setTrend({ mode, window: win, series, year }) {
   trendState.visible = new Set(series);
   trendUI.modeButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
   trendUI.slider.value = String(win);
-  trendUI.out.textContent = win === 1 ? "off" : `${win} years`;
+  trendUI.out.textContent = win === 1 ? T.off : T.years(win);
   for (const [n, b] of Object.entries(trendUI.toggles)) b.setAttribute("aria-pressed", String(trendState.visible.has(n)));
   renderTrend();
 
@@ -408,7 +453,7 @@ function renderTrendTable() {
   const names = MAIN_SERIES;
   const table = html("table");
   const head = table.createTHead().insertRow();
-  head.appendChild(html("th", {}, "Decade"));
+  head.appendChild(html("th", {}, T.decade));
   for (const n of names) head.appendChild(html("th", {}, LABEL[n] || n));
   const body = table.createTBody();
   const maps = Object.fromEntries(names.map((n) => [n, yearMap(n)]));
@@ -424,12 +469,12 @@ function renderTrendTable() {
       row.appendChild(cell);
     }
   }
-  const caption = html("caption", { class: "legenda" }, mode === "change" ? "Average change per decade, °C" : "Average temperature per decade, °C");
+  const caption = html("caption", { class: "legenda" }, mode === "change" ? T.perDecadeChange : T.perDecadeTemp);
   table.prepend(caption);
   const g = maps.Global;
   const recent = mode === "change" ? `${fmtSigned(periodMean(g, 2020, 2024) - bases.Global, 2)} °C` : `${fmt(periodMean(g, 2020, 2024), 2)} °C`;
   const note = html("p", { class: "legenda" },
-    `Last five full decades. The 2020s are left out because the cities end in 2020; for the global land average, 2020–2024 averaged ${recent}.`);
+    T.tableNote(recent));
   document.getElementById("trend-table").replaceChildren(table, note);
 }
 
@@ -447,7 +492,7 @@ function setupTrendControls() {
   trendUI.out = out;
   slider.addEventListener("input", () => {
     trendState.window = +slider.value;
-    out.textContent = slider.value === "1" ? "off" : `${slider.value} years`;
+    out.textContent = slider.value === "1" ? T.off : T.years(slider.value);
     renderTrend();
   });
   const toggles = document.getElementById("series-toggle");
@@ -475,19 +520,19 @@ function renderBrazil() {
   const others = D.brazil.map((c) => c.city).filter((c) => c !== chosen);
   const series = [
     ...others.map((n) => ({ name: n, label: n, cls: "outras", muted: true, points: seriesPoints(n, "change", 10) })),
-    { name: "Global", label: "Global (land)", cls: "global", endLabel: true, points: seriesPoints("Global", "change", 10) },
+    { name: "Global", label: T.global, cls: "global", endLabel: true, points: seriesPoints("Global", "change", 10) },
     { name: chosen, label: chosen, cls: "escolhida", endLabel: true, points: seriesPoints(chosen, "change", 10) },
   ];
   const box = document.getElementById("brazil-chart");
-  box.dataset.label = `Change in temperature since 1854–1900, ${chosen}`;
+  box.dataset.label = T.brazilLabel(chosen);
   lineChart(box, { series, unit: "°C", zeroLine: true, xMin: BASE_START, xMax: 2024 });
 
   const info = D.brazil.find((c) => c.city === chosen);
   const twin = D.brazil.find((c) => c.cell === info.cell && c.city !== chosen);
   const map = yearMap(chosen);
   const change = periodMean(map, 1991, 2020) - baseline(map);
-  let text = `${chosen} was ${fmt(change, 2)} °C warmer in 1991–2020 than in 1854–1900. 10-year moving average; gray lines are the other Brazilian cities.`;
-  if (twin) text += ` Same series as ${twin.city} (shared grid point).`;
+  let text = T.brazilText(chosen, fmt(change, 2));
+  if (twin) text += T.brazilTwin(twin.city);
   document.getElementById("brazil-caption").textContent = text;
 }
 

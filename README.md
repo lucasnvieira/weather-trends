@@ -2,7 +2,7 @@
 
 How much warmer is it where I live, compared with the world? A comparison of local and global temperatures from 1854 to 2024, made for the Udacity Data Analyst Nanodegree and updated with current data.
 
-**See the project:** https://lucasnvieira.github.io/weather-trends/ (interactive report)
+**See the project:** https://lucasnvieira.github.io/weather-trends/ (interactive report; Portuguese version at [/pt/](https://lucasnvieira.github.io/weather-trends/pt/))
 **Step-by-step analysis:** [notebooks/weather_trends.ipynb](notebooks/weather_trends.ipynb)
 
 ## Findings

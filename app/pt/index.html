@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weather Trends · Lucas Vieira</title>
+  <meta name="description" content="Quanto esquentou onde eu moro, em comparação com o mundo? Temperaturas locais e globais de 1854 a 2024, passo a passo.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600&display=swap">
+  <link rel="stylesheet" href="../style.css">
+  <script>
+    // Aplica o tema salvo antes de a página aparecer.
+    try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+</head>
+<body>
+  <header class="topo">
+    <div class="container topo-linha">
+      <a class="marca" href="https://lucasvieira.tech">[LV] lucasvieira.tech</a>
+      <nav>
+        <a class="nav-icone" href="https://github.com/lucasnvieira/weather-trends"><svg class="icone-link" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>GitHub</span></a>
+        <a class="nav-icone" href="https://github.com/lucasnvieira/weather-trends/blob/main/notebooks/weather_trends.ipynb"><svg class="icone-link" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M7.157 22.201A1.784 1.799 0 0 1 5.374 24a1.784 1.799 0 0 1-1.784-1.799 1.784 1.799 0 0 1 1.784-1.799 1.784 1.799 0 0 1 1.783 1.799zM20.582 1.427a1.415 1.427 0 0 1-1.415 1.428 1.415 1.427 0 0 1-1.416-1.428A1.415 1.427 0 0 1 19.167 0a1.415 1.427 0 0 1 1.415 1.427zM4.992 3.336A1.047 1.056 0 0 1 3.946 4.39a1.047 1.056 0 0 1-1.047-1.055A1.047 1.056 0 0 1 3.946 2.28a1.047 1.056 0 0 1 1.046 1.056zm7.336 1.517c3.769 0 7.06 1.38 8.768 3.424a9.363 9.363 0 0 0-3.393-4.547 9.238 9.238 0 0 0-5.377-1.728A9.238 9.238 0 0 0 6.95 3.73a9.363 9.363 0 0 0-3.394 4.547c1.713-2.04 5.004-3.424 8.772-3.424zm.001 13.295c-3.768 0-7.06-1.381-8.768-3.425a9.363 9.363 0 0 0 3.394 4.547A9.238 9.238 0 0 0 12.33 21a9.238 9.238 0 0 0 5.377-1.729 9.363 9.363 0 0 0 3.393-4.547c-1.712 2.044-5.003 3.425-8.772 3.425Z"/></svg><span>Notebook</span></a>
+        <a class="tema idioma" href="../" hreflang="en" lang="en" aria-label="Read in English">EN</a>
+        <button class="tema" type="button" aria-label="Alternar tema claro e escuro">
+          <svg class="icone-lua" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>
+          <svg class="icone-sol" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="container capa">
+      <p class="mono rotulo">Udacity · Data Analyst Nanodegree</p>
+      <h1>Weather Trends</h1>
+      <p class="linha-fina">Quanto esquentou onde eu moro, em comparação com o mundo? Temperaturas locais e globais de 1854 a 2024, passo a passo.</p>
+      <p class="mono meta">Junho de 2024 · atualizado em setembro de 2026 · SQL · Python · Excel</p>
+
+      <div class="tiles" id="tiles" aria-label="Variação de temperatura, 1991–2020 em comparação com 1854–1900"></div>
+      <p class="nota-tiles">Temperatura média de 1991–2020 em comparação com 1854–1900 (a média móvel de 30 anos em 2020, no passo 05). Global é a média sobre a terra.</p>
+
+      <details class="novidades">
+        <summary>O que mudou na atualização de setembro de 2026</summary>
+        <ul>
+          <li>Os passos que fiz à mão no Excel (continente de cada país, médias móveis) agora são código, num <a href="https://github.com/lucasnvieira/weather-trends">repositório público</a>.</li>
+          <li>Os dados vão até 2020 nas cidades e até 2024 na média global, direto da Berkeley Earth, a fonte da base da Udacity.</li>
+          <li>Dois problemas de qualidade dos dados estão explicados: cidades com séries idênticas e anos incompletos ou gravados como zero.</li>
+          <li>A comparação principal agora é a <em>variação</em> da temperatura, e não só o nível.</li>
+        </ul>
+      </details>
+    </section>
+
+    <section class="container passo" id="data">
+      <p class="mono numero">01</p>
+      <div class="passo-corpo">
+        <h2>Os dados</h2>
+        <p>Neste projeto, analiso dados de temperatura locais e globais e comparo a tendência de onde eu moro com a tendência global. Incluí também mais duas cidades: Amsterdã, na Holanda, e Dublin, na Irlanda, ambas bem vistas por profissionais de tecnologia no Brasil.</p>
+        <p>O ambiente da Udacity tinha uma base com três tabelas:</p>
+        <div class="esquema">
+          <div class="tabela-card"><p class="mono">city_list</p><p>city · country</p><span>342 linhas</span></div>
+          <div class="tabela-card"><p class="mono">city_data</p><p>year · city · country · avg_temp</p><span>média anual por cidade, °C</span></div>
+          <div class="tabela-card"><p class="mono">global_data</p><p>year · avg_temp</p><span>média global anual, °C</span></div>
+        </div>
+        <p>O ambiente não é público, então recriei as mesmas tabelas em SQLite a partir da fonte original, a <a href="https://berkeleyearth.org/data/">Berkeley Earth</a>. Assim, qualquer pessoa pode rodar de novo todas as consultas desta página.</p>
+      </div>
+    </section>
+
+    <section class="container passo" id="list">
+      <p class="mono numero">02</p>
+      <div class="passo-corpo">
+        <h2>O que tem na lista de cidades</h2>
+        <p>Depois de ver o esquema, fui entender os dados disponíveis reunindo informações gerais, como as cidades e os países diferentes.</p>
+<pre><code>SELECT COUNT(*)                AS rows,
+       COUNT(DISTINCT city)    AS city_names,
+       COUNT(DISTINCT country) AS countries
+FROM city_list;</code></pre>
+        <div class="numeros" id="list-numbers"></div>
+        <p>São 342 linhas, mas só 329 nomes de cidade. Uma primeira descoberta interessante é sobre nomes repetidos: se a consulta filtrasse só pela cidade, os dados poderiam se misturar. Por isso, toda consulta aqui filtra por cidade <em>e</em> país.</p>
+        <ul class="chips" id="duplicates" aria-label="Nomes de cidade que existem em mais de um país"></ul>
+
+        <h3>Cidades por continente</h3>
+        <p>A base não tem coluna de continente. Em 2024, acrescentei uma no Excel com uma lista de países por continente e um PROCV, depois de corrigir 18 nomes de país escritos de forma diferente nas duas listas. Agora o mesmo passo é um merge em Python, e as contagens batem com as originais.</p>
+        <div class="barras" id="continents" role="img" aria-label="Cidades da base por continente"></div>
+        <p class="legenda">América do Norte e do Sul contam juntas. A Ásia é o continente com mais cidades; a Oceania tem só 8.</p>
+      </div>
+    </section>
+
+    <section class="container passo" id="brazil">
+      <p class="mono numero">03</p>
+      <div class="passo-corpo">
+        <h2>O Brasil no mapa</h2>
+        <p>A base tem 11 cidades brasileiras: 7 no Sudeste e no Sul, 3 no Nordeste e 1 no Norte. O Centro-Oeste não aparece. Passe o mouse sobre uma cidade para ver os números dela.</p>
+        <div class="mapa-bloco">
+          <div class="mapa" id="map"></div>
+          <div class="mapa-lado">
+            <label class="alternar"><input type="checkbox" id="show-grid"> Mostrar os pontos de grade da Berkeley Earth</label>
+            <p>A Berkeley Earth não mede cada cidade. Ela estima a temperatura numa grade que cobre o planeta, e cada cidade recebe os valores do ponto de grade associado a ela.</p>
+            <p>Campinas e Guarulhos compartilham o mesmo ponto, assim como Colombo e Curitiba. Por isso as séries delas são <strong>idênticas</strong>, e não apenas parecidas. Em 2024, expliquei isso pela localização; o motivo real é a grade.</p>
+<pre><code>SELECT a.city, b.city, COUNT(*) AS years
+FROM city_data a
+JOIN city_data b
+  ON a.year = b.year AND a.city &lt; b.city
+WHERE a.country = 'Brazil'
+  AND b.country = 'Brazil'
+GROUP BY a.city, b.city
+HAVING SUM(a.avg_temp = b.avg_temp) = COUNT(*);</code></pre>
+            <p class="legenda">Resultado: Campinas–Guarulhos e Colombo–Curitiba, iguais nos 182 anos. Então a base tem 11 nomes brasileiros, mas 9 séries independentes.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container passo" id="checks">
+      <p class="mono numero">04</p>
+      <div class="passo-corpo">
+        <h2>Conferindo os dados antes de comparar</h2>
+        <p>Antes de fazer qualquer gráfico, comparei as minhas exportações originais da Udacity com os arquivos atuais da Berkeley Earth. Entre 1854 e 2012 elas andam juntas (correlação acima de 0,94 em todas as séries), mas três coisas precisavam de correção.</p>
+        <div class="cards-3">
+          <article class="card">
+            <p class="mono">Séries idênticas</p>
+            <p>Dois pares de cidades brasileiras são a mesma série (passo 03). Na prática, "Campinas" quer dizer a região em volta de São Paulo. Ainda é o dado mais próximo de onde eu moro, então continua sendo a minha cidade local.</p>
+          </article>
+          <article class="card">
+            <p class="mono">Anos faltantes como zero</p>
+            <p>Na minha planilha de 2024, os anos sem dados de Campinas (antes de 1832 e 1844–1850) estavam gravados como 0. Uma média de 0 °C é impossível em Campinas, então comecei o gráfico em 1854 para deixá-los de fora. Agora esses anos simplesmente ficam vazios, e nenhum cálculo pode usá-los por engano.</p>
+          </article>
+          <article class="card">
+            <p class="mono">Anos incompletos</p>
+            <p>Os dados da Udacity param no meio de 2013, então a média de 2013 de Campinas perde os meses quentes e saiu 0,5 °C mais baixa. Agora um ano só conta se tiver os 12 meses.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="container passo" id="trends">
+      <p class="mono numero">05</p>
+      <div class="passo-corpo">
+        <h2>Tendências locais e globais</h2>
+        <p>Para a média móvel, escolhi um período de 4 anos porque ele reduz a influência de anomalias de um único ano e ainda responde rápido o bastante para captar mudanças relevantes. Teste outras janelas no controle deslizante: janelas muito longas suavizam demais os dados. A janela de 30 anos tem um uso especial: em 2020, ela dá a média de 1991–2020 usada nas observações principais.</p>
+        <p>A primeira visão mostra a própria temperatura. Campinas é cerca de 11 °C mais quente que a média global, então as linhas ficam distantes e é difícil ver que todas estão subindo. Mude para <strong>Variação desde 1854–1900</strong> para comparar as tendências diretamente.</p>
+
+        <div class="controles" id="trend-controls">
+          <div class="segmentado" role="group" aria-label="O que mostrar">
+            <button type="button" data-mode="temp">Temperatura</button>
+            <button type="button" data-mode="change" aria-pressed="true">Variação desde 1854–1900</button>
+          </div>
+          <label class="janela">Média móvel <input type="range" id="window" min="1" max="30" value="4"> <output id="window-out" class="mono">4 anos</output></label>
+          <div class="series-toggle" id="series-toggle" role="group" aria-label="Séries"></div>
+        </div>
+        <figure class="grafico">
+          <div id="trend-chart" class="area-grafico"></div>
+          <figcaption class="legenda" id="trend-caption"></figcaption>
+        </figure>
+        <details class="tabela-dados">
+          <summary>Ver os números por década (1970–2019)</summary>
+          <div id="trend-table"></div>
+        </details>
+
+<pre><code>-- média móvel de 4 anos, o passo que fiz no Excel em 2024
+SELECT c.year, c.city, c.avg_temp,
+       CASE
+         WHEN COUNT(c.avg_temp) OVER w = 4 AND c.year - MIN(c.year) OVER w = 3
+         THEN ROUND(AVG(c.avg_temp) OVER w, 2)
+       END AS ma_4_years
+FROM city_data AS c
+WHERE c.city = 'Campinas' AND c.country = 'Brazil' AND c.year &gt;= 1854
+WINDOW w AS (ORDER BY c.year ROWS BETWEEN 3 PRECEDING AND CURRENT ROW)
+ORDER BY c.year;</code></pre>
+      </div>
+    </section>
+
+    <section class="container passo" id="explorer">
+      <p class="mono numero">06</p>
+      <div class="passo-corpo">
+        <h2>Todas as cidades brasileiras</h2>
+        <p>A mesma variação, para cada cidade brasileira da base, contra a média global e as outras cidades.</p>
+        <div class="controles">
+          <label>Cidade <select id="city-select"></select></label>
+        </div>
+        <figure class="grafico">
+          <div id="brazil-chart" class="area-grafico"></div>
+          <figcaption class="legenda" id="brazil-caption"></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="container passo" id="observations">
+      <p class="mono numero">07</p>
+      <div class="passo-corpo">
+        <h2>Observações principais</h2>
+        <p>A comparação principal é a média de 1991–2020 contra a média de 1854–1900. No gráfico do passo 05, é a <strong>média móvel de 30 anos em 2020</strong>, na visão "Variação desde 1854–1900": os 30 anos que terminam em 2020 são exatamente 1991–2020, os 30 anos mais recentes com dados em todas as séries.</p>
+        <p>Janelas mais curtas terminam mais alto, porque só fazem a média dos anos mais recentes e mais quentes. Com uma janela de 20 anos, por exemplo, Campinas chega a +1,32 °C em 2020, e com 4 anos, a +1,59 °C. Os anos mais quentes vêm dos valores anuais, com a média móvel desligada. Os botões ajustam o gráfico para você.</p>
+        <ul class="observacoes">
+          <li>
+            <strong>Campinas</strong> ficou 1,18 °C mais quente em 1991–2020 do que em 1854–1900, um pouco menos que a média global em terra (+1,34 °C), mesmo sendo cerca de 11 °C mais quente em termos absolutos. A média de 10 anos passou de +0,5 °C em 1978 e de +1,0 °C em 2002. Os anos mais quentes foram todos recentes: 2015 (21,71 °C), 2019 (21,59 °C) e 2014 (21,58 °C).
+            <span class="ver"><button type="button" data-show='{"mode":"change","window":30,"series":["Global","Campinas"],"year":2020}'>Mostrar a média de 30 anos</button><button type="button" data-show='{"mode":"temp","window":1,"series":["Campinas"],"year":2015}'>Mostrar o ano mais quente</button></span>
+          </li>
+          <li>
+            <strong>Amsterdã</strong> foi a que mais esquentou entre as quatro, 1,47 °C, e é a única cidade acima da média global em terra. A tendência desde 1970 também é a mais inclinada, 0,35 °C por década (uma regressão linear, na seção 5 do notebook). Os anos mais quentes: 2014 (11,48 °C), 2020 (11,44 °C) e 2018 (11,13 °C).
+            <span class="ver"><button type="button" data-show='{"mode":"change","window":30,"series":["Global","Amsterdam"],"year":2020}'>Mostrar a média de 30 anos</button><button type="button" data-show='{"mode":"temp","window":1,"series":["Amsterdam"],"year":2014}'>Mostrar o ano mais quente</button></span>
+          </li>
+          <li>
+            <strong>Dublin</strong> esquentou 1,18 °C, o mesmo que Campinas, mas as duas chegaram lá de jeitos diferentes. Os anos mais quentes de Dublin vieram antes, 2007 (10,27 °C), 2014 (10,23 °C) e 2006 (10,12 °C), e desde 1970 ela esquentou 0,22 °C por década, o ritmo mais lento das quatro (Campinas: 0,23).
+            <span class="ver"><button type="button" data-show='{"mode":"change","window":30,"series":["Campinas","Dublin"],"year":2020}'>Comparar com Campinas</button><button type="button" data-show='{"mode":"temp","window":1,"series":["Dublin"],"year":2007}'>Mostrar o ano mais quente</button></span>
+          </li>
+          <li>
+            <strong>Global (terra)</strong> esquentou 1,34 °C entre os dois períodos. A série vai quatro anos além das cidades: 2024 foi o ano mais quente do registro, 2,27 °C acima de 1854–1900, e os cinco anos mais quentes foram 2024, 2023, 2020, 2016 e 2019. Desde 1970, esquentou 0,29 °C por década, três vezes o ritmo de longo prazo (0,97 °C por século desde 1854).
+            <span class="ver"><button type="button" data-show='{"mode":"change","window":30,"series":["Global"],"year":2020}'>Mostrar a média de 30 anos</button><button type="button" data-show='{"mode":"change","window":1,"series":["Global"],"year":2024}'>Mostrar 2024</button></span>
+          </li>
+        </ul>
+        <h3>Por que Amsterdã esquentou mais que Campinas?</h3>
+        <p>Para quem lê no Brasil, isso pode surpreender: o Brasil é muito mais quente que a Holanda, então os números podem parecer errados à primeira vista. Mas ser mais quente e esquentar mais rápido são coisas diferentes. Esta análise compara a variação da temperatura, e não o nível.</p>
+        <p>O resultado é coerente com um padrão climático global conhecido como <strong>amplificação polar</strong>: regiões em latitudes mais altas, mais perto dos polos, tendem a esquentar mais e mais rápido que regiões tropicais e subtropicais, como o Sudeste do Brasil. O efeito é mais forte no Ártico e diminui em direção ao equador (<a href="https://doi.org/10.1016/j.gloplacha.2011.03.004">Serreze &amp; Barry, 2011</a>). Amsterdã fica a 52°N; Campinas, a 23°S.</p>
+        <p>Mas a latitude não é o único fator. Dublin, ainda mais ao norte (53°N), mas no litoral do Atlântico, esquentou o mesmo que Campinas, provavelmente porque o oceano em volta esquenta mais devagar que a terra.</p>
+        <p>No período todo, as quatro séries subiram devagar durante a maior parte do século 20 e bem mais rápido a partir de 1980, mais ou menos. Com uma média móvel de 10 anos, todas passaram de +1,0 °C entre 1995 e 2002.
+          <span class="ver"><button type="button" data-show='{"mode":"change","window":10,"series":["Global","Campinas","Amsterdam","Dublin"],"year":2002}'>Mostrar a média de 10 anos</button></span>
+        </p>
+        <p>Os dados também apontam riscos à saúde por ondas de calor mais frequentes e intensas, principalmente para grupos vulneráveis, como idosos e crianças. O mundo está ficando mais quente, local e globalmente, e os efeitos exigem esforços contínuos de mitigação.</p>
+      </div>
+    </section>
+
+    <section class="container passo" id="limitations">
+      <p class="mono numero">08</p>
+      <div class="passo-corpo">
+        <h2>Limitações e próximos passos</h2>
+        <ul>
+          <li>As séries das cidades terminam em 2020, porque os arquivos de cidades que a Berkeley Earth disponibiliza são de uma versão de janeiro de 2021. Uma fonte como o ERA5 (Copernicus) poderia estendê-las até hoje.</li>
+          <li>Os pontos de grade ficam a cerca de 1,6° um do outro (uns 170 km), então cada série descreve uma região, e não uma cidade.</li>
+          <li>Médias anuais escondem estações e extremos. Dados mensais permitiriam analisar ondas de calor diretamente.</li>
+          <li>Relacionar a mudança climática ao mercado de créditos de carbono e a iniciativas ESG ainda é uma ideia em aberto desde 2024.</li>
+          <li>Este é um projeto educacional. Refazer a análise com outras escolhas pode mudar os números mostrados aqui: outro recorte (outras cidades, um país inteiro em vez de um ponto de grade), outro período de referência ou janela de média móvel, outra fonte ou versão dos dados, ou outra forma de tratar dados faltantes. As escolhas feitas aqui estão explicadas ao longo da página para que possam ser questionadas e alteradas.</li>
+        </ul>
+        <h3>Referências</h3>
+        <ul class="referencias">
+          <li>Berkeley Earth, dados de temperatura sobre a terra. <a href="https://berkeleyearth.org/data/">berkeleyearth.org/data</a></li>
+          <li>Udacity, Data Analyst Nanodegree, projeto "Explore Weather Trends".</li>
+          <li>Statistics Times, países por continente. <a href="https://statisticstimes.com/geography/countries-by-continents.php">statisticstimes.com</a></li>
+          <li>Natural Earth, fronteiras dos países (1:50m). <a href="https://www.naturalearthdata.com">naturalearthdata.com</a></li>
+          <li>Serreze, M. C., &amp; Barry, R. G. (2011). Processes and impacts of Arctic amplification: A research synthesis. <em>Global and Planetary Change</em>, 77(1–2), 85–96. <a href="https://www.sciencedirect.com/science/article/abs/pii/S0921818111000397">sciencedirect.com</a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container rodape">
+    <p>Lucas Vieira · <a href="https://lucasvieira.tech">lucasvieira.tech</a> · <a href="https://github.com/lucasnvieira/weather-trends">código e dados</a> · projeto educacional</p>
+  </footer>
+
+  <div class="tooltip" id="tooltip" role="status" hidden></div>
+  <script src="../data.js"></script>
+  <script src="../app.js"></script>
+  <script src="../lang.js"></script>
+</body>
+</html>

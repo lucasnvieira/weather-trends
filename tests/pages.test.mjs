@@ -2,7 +2,7 @@
 // Run with: node --test tests/
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { LAST_YEAR, parseTags, read } from "./fake-dom.mjs";
+import { LAST_YEAR, loadApp, parseTags, read, syntheticWeather } from "./fake-dom.mjs";
 
 const PAGES = ["app/index.html", "app/pt/index.html"];
 const tags = Object.fromEntries(PAGES.map((p) => [p, parseTags(read(p))]));
@@ -42,5 +42,21 @@ test("both pages load data.js, then app.js, then lang.js", () => {
   for (const p of PAGES) {
     const scripts = tags[p].filter((t) => t.tagName === "SCRIPT" && t.attrs.src).map((t) => t.attrs.src);
     assert.deepEqual(scripts, ["data.js", "app.js", "lang.js"].map((s) => (p.includes("/pt/") ? "../" + s : s)), p);
+  }
+});
+
+test("the theme button switches the theme and the language link does not", () => {
+  for (const page of PAGES) {
+    const a = loadApp({ page, weather: syntheticWeather() });
+    const button = a.elements.find((e) => e.tagName === "BUTTON" && e.classList.contains("tema"));
+    const link = a.elements.find((e) => e.tagName === "A" && e.classList.contains("idioma"));
+    const root = a.document.documentElement;
+    link.dispatch("click");
+    assert.equal(root.dataset.theme, undefined, `the language link changed the theme in ${page}`);
+    button.dispatch("click");
+    assert.equal(root.dataset.theme, "dark", page);
+    assert.equal(a.storage.theme, "dark");
+    button.dispatch("click");
+    assert.equal(root.dataset.theme, "light", page);
   }
 });

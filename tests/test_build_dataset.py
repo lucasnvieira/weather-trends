@@ -226,3 +226,10 @@ def test_app_data_has_what_app_js_reads(built):
                                   {"city": "Springfield", "country": "United States"}]
     assert {c["continent"]: c["cities"] for c in data["continents"]} == {"Americas": 3, "Europe": 1}
     assert data["brazilMap"]["path"].startswith("M") and data["brazilMap"]["path"].endswith("Z")
+
+
+def test_read_berkeley_names_the_file_when_the_baseline_line_is_missing(tmp_path):
+    # A truncated download or a new file layout used to end in "'NoneType' object has no attribute 'group'".
+    f = write(tmp_path / "truncated.txt", berkeley_text(10, full_year(1900, 0.1), header=False))
+    with pytest.raises(ValueError, match="truncated.txt"):
+        bd.read_berkeley(f)

@@ -110,6 +110,8 @@ function movingAverage(map, window, start) {
 }
 
 function niceTicks(min, max, count) {
+  // A flat range (all values equal) gets a 1-degree scale: a zero step would never end the loop below.
+  if (!(max > min)) { min -= 0.5; max += 0.5; }
   const span = max - min;
   const step0 = span / count;
   const mag = Math.pow(10, Math.floor(Math.log10(step0)));

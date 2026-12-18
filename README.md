@@ -48,7 +48,7 @@ See [CHANGELOG.md](CHANGELOG.md).
 Only needed if you want to redo the analysis yourself. To just see the project, open the [interactive report](https://lucasnvieira.github.io/weather-trends/).
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements.txt             # Python 3.12 or newer
 python scripts/download_berkeley_earth.py   # only needed to refresh data/raw/berkeley_earth/
 python scripts/build_dataset.py             # raw -> data/processed/ and app/data.js
 jupyter notebook notebooks/weather_trends.ipynb

@@ -23,6 +23,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: pip install pandas numpy pytest
+      # Only what the tests need, at the versions pinned in requirements.txt.
+      - run: pip install -c requirements.txt pandas numpy pytest
       - run: python -m pytest -q
       - run: node --test "tests/*.test.mjs"

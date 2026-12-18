@@ -1,0 +1,28 @@
+# Runs the tests on every push to main and on pull requests.
+# It only reports: the GitHub Pages deploy (pages.yml) does not wait for it.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# The tests only read the code: keep the token read-only.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pip install pandas numpy pytest
+      - run: python -m pytest -q
+      - run: node --test "tests/*.test.mjs"

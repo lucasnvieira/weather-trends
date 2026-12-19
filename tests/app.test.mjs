@@ -81,3 +81,17 @@ test("the README findings match what the page computes from app/data.js", () => 
   const [, year, hottest] = readme.match(/(\d{4}) was the hottest year in the record, ([\d.]+) °C above 1854–1900/);
   assert.equal(real.run(`(() => { const m = yearMap("Global"); return (m.get(${year}) - baseline(m)).toFixed(2); })()`), hottest);
 });
+
+test("niceTicks and lineChart handle a flat range instead of looping forever", () => {
+  // A zero step used to keep the tick loop running; the timeout turns a hang into a failure.
+  const { ticks, step } = vm.runInContext("niceTicks(5, 5, 6)", en.ctx, { timeout: 300 });
+  assert.ok(step > 0);
+  assert.ok(ticks.length >= 2 && ticks[0] <= 5 && ticks[ticks.length - 1] >= 5);
+  const d = vm.runInContext(`(() => {
+    const box = document.createElement("div");
+    lineChart(box, { series: [{ name: "x", label: "x", cls: "c", endLabel: true, points: [[2000, 5], [2001, 5]] }],
+      unit: "°C", zeroLine: false, xMin: 1854, xMax: 2020 });
+    return box.children[0].children.find((c) => c.attrs.class === "serie c").attrs.d;
+  })()`, en.ctx, { timeout: 300 });
+  assert.ok(!d.includes("NaN"), d);
+});

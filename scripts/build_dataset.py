@@ -78,7 +78,10 @@ COUNTRY_ALIASES = {
 def read_berkeley(path: Path) -> tuple[float, pd.DataFrame]:
     """Return the 1951-1980 absolute temperature and the monthly anomalies of one file."""
     text = path.read_text(encoding="latin-1")
-    baseline = float(re.search(r"Jan 1951-Dec 1980 absolute temperature \(C\):\s+([-\d.]+)", text).group(1))
+    match = re.search(r"Jan 1951-Dec 1980 absolute temperature \(C\):\s+([-\d.]+)", text)
+    if match is None:
+        raise ValueError(f"No Jan 1951-Dec 1980 absolute temperature in {path.name}")
+    baseline = float(match.group(1))
     rows = [line.split()[:3] for line in text.splitlines() if line.strip() and not line.startswith("%")]
     monthly = pd.DataFrame(rows, columns=["year", "month", "anomaly"]).astype(float)
     monthly[["year", "month"]] = monthly[["year", "month"]].astype(int)
